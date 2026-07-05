@@ -1,0 +1,41 @@
+name: iOS CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: macos-26
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Show Xcode version
+        run: xcodebuild -version
+
+      - name: Build app
+        run: xcodebuild build -project GYMMER.xcodeproj -scheme GYMMER -destination 'generic/platform=iOS Simulator'
+
+      - name: Run tests
+        run: xcodebuild test -project GYMMER.xcodeproj -scheme GYMMER -destination 'platform=iOS Simulator,name=iPhone 17'
+
+      - name: Run SwiftFormat if configured
+        shell: bash
+        run: |
+          if command -v swiftformat >/dev/null 2>&1 && [ -f .swiftformat ]; then
+            swiftformat --lint .
+          else
+            echo "SwiftFormat not configured; skipping."
+          fi
+
+      - name: Run SwiftLint if configured
+        shell: bash
+        run: |
+          if command -v swiftlint >/dev/null 2>&1 && [ -f .swiftlint.yml ]; then
+            swiftlint --strict
+          else
+            echo "SwiftLint not configured; skipping."
+          fi
