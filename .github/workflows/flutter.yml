@@ -1,0 +1,69 @@
+name: Flutter CI
+
+on:
+  push:
+    branches:
+      - main
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    defaults:
+      run:
+        working-directory: flutter_only/gymmer_flutter
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Analyze
+        run: flutter analyze
+
+      - name: Test
+        run: flutter test
+
+  build-ios:
+    runs-on: macos-latest
+
+    defaults:
+      run:
+        working-directory: flutter_only/gymmer_flutter
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          cache: true
+
+      - name: Install dependencies
+        run: flutter pub get
+
+      - name: Generate ios/ folder if missing
+        run: |
+          if [ ! -d ios ]; then
+            flutter create --platforms=ios --org com.gymmer --project-name gymmer_flutter .
+          fi
+
+      - name: Patch Info.plist (NSPhotoLibraryUsageDescription)
+        run: |
+          PLIST=ios/Runner/Info.plist
+          if ! /usr/libexec/PlistBuddy -c "Print :NSPhotoLibraryUsageDescription" "$PLIST" >/dev/null 2>&1; then
+            /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 'GYMMER needs photo library access so you can attach exercise thumbnails and demo videos.'" "$PLIST"
+          fi
+
+      - name: Build iOS (no codesign)
+        run: flutter build ios --release --no-codesign
+
+      - name: Build iOS simulator app
+        run: flutter build ios --simulator --debug

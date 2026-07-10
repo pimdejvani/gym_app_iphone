@@ -1,6 +1,13 @@
 .DS_Store
 DerivedData/
 build/
+.dart_tool/
+node_modules/
+flutter_only/backup/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+coverage/
 xcuserdata/
 *.xcuserstate
 *.xccheckout

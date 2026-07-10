@@ -1,0 +1,25 @@
+# Flutter/Dart build and dependency files
+.dart_tool/
+build/
+.flutter-plugins
+.flutter-plugins-dependencies
+.flutter-credentials
+.packages
+.pub/
+
+# IDE files
+.idea/
+.vscode/
+*.iml
+
+# Generated files
+*.log
+*.tmp
+*.swp
+*~
+
+# macOS
+.DS_Store
+
+# Backup folder
+backup/
